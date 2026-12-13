@@ -1,0 +1,5 @@
+node_modules/
+demo/ft-*.png
+.tasarim-yedek/
+*.log
+.DS_Store

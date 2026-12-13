@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <title>Fiyat Takip — Panel</title>
+  <link rel="stylesheet" href="dashboard.css" />
+</head>
+<body>
+  <header class="top">
+    <span class="logo">◈ fiyat<span class="accent">takip</span></span>
+    <span class="dim">fiyat geçmişi · sahte indirim kontrolü</span>
+    <span id="collector" class="chip" title="sürekli toplayıcı durumu">toplayıcı …</span>
+    <button id="themeBtn" class="btn btn-sm" title="Tema: koyu / simsiyah / beyaz"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 3a9 9 0 0 1 0 18z" fill="currentColor" stroke="none"/></svg> tema</button>
+    <button id="scanNow" class="btn btn-sm"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><path d="M21 3v6h-6"/></svg> şimdi tara</button>
+    <button id="back" class="btn btn-sm"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5"/><path d="m12 19-7-7 7-7"/></svg> sekmeden oku</button>
+  </header>
+
+  <main class="wrap">
+    <div id="loading" class="state-skl" aria-label="veri okunuyor">
+      <div class="skl skl-hero"></div>
+      <div class="skl-row"><div class="skl skl-card"></div><div class="skl skl-card"></div><div class="skl skl-card"></div><div class="skl skl-card"></div></div>
+      <div class="skl skl-chart"></div>
+    </div>
+
+    <div id="empty" class="state" hidden>
+      <div class="state-ico">∅</div>
+      <p>aktif sekmede üretilmiş fiyat verisi yok</p>
+      <p class="dim">ürün sayfası aç, bekle, tekrar dene</p>
+      <button id="back2" class="btn"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5"/><path d="m12 19-7-7 7-7"/></svg> sekmeden oku</button>
+    </div>
+
+    <div id="panel" hidden>
+      <!-- bölüm gezintisi -->
+      <nav class="secnav">
+        <a href="#" data-target="sec-fiyat"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3v18h18"/><path d="m19 9-5 5-4-4-3 3"/></svg>Fiyat</a>
+        <a href="#" data-target="salesPanel"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m22 7-8.5 8.5-5-5L2 17"/><path d="M16 7h6v6"/></svg>Satış</a>
+        <a href="#" data-target="sec-benzer"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>Benzer Ürünler</a>
+        <a href="#" data-target="sec-guven"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/></svg>Güven</a>
+        <a href="#" data-target="sec-yorumlar"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>Yorumlar</a>
+        <a href="#" data-target="sec-havuz"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M3 5v14a9 3 0 0 0 18 0V5"/><path d="M3 12a9 3 0 0 0 18 0"/></svg>Havuz<span class="nav-badge" id="poolBadge"></span></a>
+        <a href="#" data-target="sec-kayit"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 6h13M8 12h13M8 18h13"/><path d="M3 6h.01M3 12h.01M3 18h.01"/></svg>Kayıt Defteri<span class="nav-badge" id="kayitBadge"></span></a>
+      </nav>
+
+      <!-- ana grafik (kullanıcı isteği: en üstte) -->
+      <section id="sec-fiyat" class="chart-panel">
+        <div class="chart-hd">
+          <span class="label">fiyat geçmişi</span>
+          <a id="chartTitle" class="chart-title" href="#" target="_blank" rel="noopener" title="ürün sayfası"></a>
+          <button id="chartBigBtn" class="rng" title="grafiği büyüt / küçült">⤢ büyüt</button>
+          <div class="ranges ctypes">
+          <button class="rng ct active" data-ct="area">Alan</button>
+          <button class="rng ct" data-ct="line">Çizgi</button>
+          <button class="rng ct" data-ct="candle">Mum</button>
+        </div>
+        <div class="ranges">
+            <button class="rng" data-days="30">30g</button>
+            <button class="rng active" data-days="90">90g</button>
+            <button class="rng" data-days="365">1y</button>
+          </div>
+        </div>
+        <div id="chartLegend" class="chart-legend" hidden></div>
+        <svg id="chart" viewBox="0 0 900 300" preserveAspectRatio="xMidYMid meet"></svg>
+        <div id="tip" class="tip" hidden></div>
+        <div id="crossBanner" class="cross-banner" hidden><span id="crossLabel"></span><button id="crossClose" class="btn btn-sm">ana ürüne dön</button></div>
+      </section>
+
+      <!-- hero -->
+      <section class="hero">
+        <div class="hero-main">
+          <div class="row">
+            <img id="thumb" class="thumb" alt="" hidden />
+            <div>
+              <div class="chips">
+                <span id="site" class="chip">—</span>
+                <span id="layer" class="chip">—</span>
+                <span id="currency" class="chip">—</span>
+              </div>
+              <h1 id="title">—</h1>
+              <a id="link" class="link" target="_blank" rel="noopener">↗ kanonik url</a>
+            </div>
+          </div>
+        </div>
+        <div class="hero-price">
+          <div class="price" id="price">—</div>
+          <div id="delta" class="delta">—</div>
+          <div id="updatedAt" class="dim updated-at"></div>
+          <div class="badges">
+            <span id="fake" class="badge badge-bad" hidden>⚠ sahte indirim</span>
+            <span id="deal" class="badge badge-good" hidden>✓ gerçek fırsat</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- istatistik kartları -->
+      <section class="cards">
+        <div class="card"><span class="label">en düşük</span><b id="low" class="mono">—</b><svg id="sparkLow" class="mini" viewBox="0 0 120 28" preserveAspectRatio="none"></svg><span id="lowDate" class="dim"></span></div>
+        <div class="card"><span class="label">ortalama</span><b id="avg" class="mono">—</b><svg id="sparkAvg" class="mini" viewBox="0 0 120 28" preserveAspectRatio="none"></svg><span id="samples" class="dim"></span></div>
+        <div class="card"><span class="label">en yüksek</span><b id="high" class="mono">—</b><svg id="sparkHigh" class="mini" viewBox="0 0 120 28" preserveAspectRatio="none"></svg><span id="highDate" class="dim"></span></div>
+        <div class="card"><span class="label">değişim</span><b id="change" class="mono">—</b><svg id="sparkChange" class="mini" viewBox="0 0 120 28" preserveAspectRatio="none"></svg><span class="dim">son kayıt ↔ önceki</span></div>
+      </section>
+
+      <!-- satış geçmişi -->
+      <section id="salesPanel" class="table-panel sales-panel">
+        <div class="chart-hd"><span class="label">satış geçmişi</span><span id="salesMeta" class="dim mono"></span><button id="salesBigBtn" class="rng" title="satış grafiğini büyüt / küçült">⤢ büyüt</button></div>
+        <svg id="salesChart" viewBox="0 0 900 160" preserveAspectRatio="xMidYMid meet"></svg>
+        <div id="salesTable" class="sales-table-wrap" hidden>
+          <table>
+            <thead><tr><th>tarih</th><th>günlük artış</th><th>toplam satış</th></tr></thead>
+            <tbody id="salesRows"></tbody>
+          </table>
+        </div>
+        <p id="salesEmpty" class="dim">Satış geçmişi yok — sayfada "satıldı" sayısı görünürse günlük artışlar burada birikir.</p>
+      </section>
+
+      <!-- dedektör açıklaması -->
+      <section id="explain" class="explain" hidden></section>
+
+      <!-- güven / memnuniyet sinyalleri -->
+      <section id="sec-guven" class="trust-panel">
+        <div class="chart-hd">
+          <span class="label">güven &amp; memnuniyet sinyalleri</span>
+          <span id="trustScore" class="trust-score">—</span>
+        </div>
+        <div id="trustInfo" class="trust-info">—</div>
+      <svg id="trustGauge" class="tabchart" viewBox="0 0 900 44" preserveAspectRatio="xMidYMid meet"></svg>
+        <ul id="trustSignals" class="trust-signals"></ul>
+        <p class="dim trust-note">Skor kanıt değildir; görünen işaretlerin özetidir.</p>
+      </section>
+
+      <!-- müşteri yorumları -->
+      <section id="sec-yorumlar" class="table-panel reviews-panel">
+        <div class="chart-hd"><span class="label">müşteri yorumları</span><span id="reviewsCount" class="dim mono"></span></div>
+        <svg id="reviewsChart" class="tabchart" preserveAspectRatio="xMidYMid meet"></svg>
+      <ul id="reviewsList" class="reviews-list"></ul>
+      </section>
+
+      <!-- başka sitelerde -->
+      <section id="sec-benzer" class="table-panel fold">
+        <div class="chart-hd"><span class="label">bu ürün başka sitelerde</span><span class="chev">▾</span></div>
+        <div class="fold-body" hidden>
+          <svg id="similarChart" class="tabchart" preserveAspectRatio="xMidYMid meet"></svg>
+          <div id="similarList" class="similar-list"><span class="dim">havuzda aranıyor…</span></div>
+          <div id="searchLinks" class="search-links"></div>
+        </div>
+      </section>
+
+      <!-- takip havuzu özeti -->
+      <section id="sec-havuz" class="table-panel fold">
+        <div class="chart-hd"><span class="label">takip havuzu</span><span id="poolMeta" class="dim mono"></span><span class="chev">▾</span></div>
+        <div class="fold-body" hidden>
+          <svg id="poolChart" class="tabchart" preserveAspectRatio="xMidYMid meet"></svg>
+          <div id="poolList" class="similar-list"><span class="dim">havuz okunuyor…</span></div>
+        </div>
+      </section>
+
+      <!-- tablo -->
+      <section id="sec-kayit" class="table-panel fold">
+        <div class="chart-hd"><span class="label">kayıt defteri</span><span class="chev">▾</span></div>
+        <div class="fold-body" hidden>
+          <svg id="historyMini" class="tabchart" viewBox="0 0 900 90" preserveAspectRatio="xMidYMid meet"></svg>
+          <table>
+            <thead><tr><th>tarih</th><th>fiyat</th><th>önceki ile</th></tr></thead>
+            <tbody id="rows"></tbody>
+          </table>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <script src="dashboard.js"></script>
+</body>
+</html>

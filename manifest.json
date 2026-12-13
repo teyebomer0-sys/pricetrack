@@ -1,0 +1,38 @@
+{
+  "manifest_version": 3,
+  "name": "Evrensel Fiyat Takip ve Sahte İndirim Dedektörü",
+  "version": "1.0.0",
+  "description": "Trendyol, Hepsiburada, Amazon, N11, Zara ve Shopify tabanlı mağazalarda fiyat geçmişi tutar, sahte indirimi yakalar. Kitle kaynaklı, sıfır sunucu maliyeti.",
+  "permissions": ["storage", "alarms", "activeTab", "scripting", "notifications"],
+  "host_permissions": [
+    "<all_urls>",
+    "https://*.supabase.co/*"
+  ],
+  "background": {
+    "service_worker": "background.js",
+    "type": "module"
+  },
+  "content_scripts": [
+    {
+      "matches": ["<all_urls>"],
+      "js": ["content.js"],
+      "run_at": "document_idle",
+      "all_frames": false
+    }
+  ],
+  "action": {
+    "default_title": "Fiyat Takip",
+    "default_popup": "popup.html",
+    "default_icon": {
+      "16": "icons/icon16.png",
+      "48": "icons/icon48.png",
+      "128": "icons/icon128.png"
+    }
+  },
+  "icons": {
+    "16": "icons/icon16.png",
+    "48": "icons/icon48.png",
+    "128": "icons/icon128.png"
+  },
+  "minimum_chrome_version": "116"
+}
