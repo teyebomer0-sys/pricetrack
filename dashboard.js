@@ -17,8 +17,8 @@ const fmtPrice = (n, cur = "TRY") =>
   n == null || !Number.isFinite(Number(n))
     ? "—"
     : ({ TRY: "₺", USD: "$", EUR: "€", GBP: "£" }[cur] || "") +
-      Number(n).toLocaleString("tr-TR", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-const fmtDate = (d) => new Date(d + "T00:00:00").toLocaleDateString("tr-TR", { day: "2-digit", month: "short" });
+      Number(n).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+const fmtDate = (d) => new Date(d + "T00:00:00").toLocaleDateString("en-US", { day: "2-digit", month: "short" });
 const mk = (tag, attrs = {}, text) => {
   const el = document.createElementNS(NS, tag);
   for (const [k, v] of Object.entries(attrs)) el.setAttribute(k, v);
@@ -79,7 +79,7 @@ function drawChart(series, currency, extraSeries = []) {
     if (Math.abs(yy - tagY) > 12) {
       g.append(
         mk("text", { x: W - R + 8, y: yy + 4, "text-anchor": "start", fill: dimCol, "font-size": 11, "font-family": "monospace" },
-          Math.round(v).toLocaleString("tr-TR"))
+          Math.round(v).toLocaleString("en-US"))
       );
     }
   }
@@ -133,7 +133,7 @@ function drawChart(series, currency, extraSeries = []) {
   if (ownPrices.length === 1) {
     const yy = y(ownPrices[0]);
     svg.append(mk("line", { x1: L, x2: W - R, y1: yy, y2: yy, stroke: upCol, "stroke-width": 1.4, "stroke-dasharray": "5 5", opacity: 0.5 }));
-    svg.append(mk("text", { x: L + 6, y: T + 14, fill: dimCol, "font-size": 11, "font-family": "monospace" }, "tek kayıt"));
+    svg.append(mk("text", { x: L + 6, y: T + 14, fill: dimCol, "font-size": 11, "font-family": "monospace" }, "single record"));
   }
   const d = ownPrices.map((v, i) => `${i ? "L" : "M"}${x(i).toFixed(1)},${y(v).toFixed(1)}`).join(" ");
   const candleGroups = [];
@@ -197,7 +197,7 @@ function drawChart(series, currency, extraSeries = []) {
       const upBar = ownPrices[i] >= (ownPrices[i - 1] ?? ownPrices[i]);
       svg.append(mk("rect", { x: (bx - 3).toFixed(1), y: (volTop + volH - bh).toFixed(1), width: 6, height: bh.toFixed(1), rx: 1.5, fill: upBar ? upCol : downCol, opacity: isPeakV ? 0.95 : 0.5 }));
     });
-    svg.append(mk("text", { x: L + 4, y: volTop - 4, fill: dimCol, "font-size": 10, "font-family": "monospace" }, "satış hacmi"));
+    svg.append(mk("text", { x: L + 4, y: volTop - 4, fill: dimCol, "font-size": 10, "font-family": "monospace" }, "sales volume"));
     svg.append(mk("text", { x: W - R + 8, y: volTop + 10, fill: dimCol, "font-size": 10, "font-family": "monospace" }, String(Math.round(vMax))));
   }
 
@@ -207,8 +207,8 @@ function drawChart(series, currency, extraSeries = []) {
   svg.append(mk("circle", { cx: x(lo), cy: y(ownPrices[lo]), r: 4, fill: bgCol, stroke: upCol, "stroke-width": 2 }));
   svg.append(mk("circle", { cx: x(hi), cy: y(ownPrices[hi]), r: 4, fill: bgCol, stroke: downCol, "stroke-width": 2 }));
   if (ownPrices[hi] !== ownPrices[lo]) {
-    svg.append(mk("text", { x: x(hi), y: y(ownPrices[hi]) - 10, "text-anchor": "middle", fill: downCol, "font-size": 11, "font-family": "monospace" }, "zirve"));
-    svg.append(mk("text", { x: x(lo), y: y(ownPrices[lo]) + 20, "text-anchor": "middle", fill: upCol, "font-size": 11, "font-family": "monospace" }, "dip"));
+    svg.append(mk("text", { x: x(hi), y: y(ownPrices[hi]) - 10, "text-anchor": "middle", fill: downCol, "font-size": 11, "font-family": "monospace" }, "peak"));
+    svg.append(mk("text", { x: x(lo), y: y(ownPrices[lo]) + 20, "text-anchor": "middle", fill: upCol, "font-size": 11, "font-family": "monospace" }, "low"));
   }
 
   // son fiyat çizgisi + etiketi (TradingView deseni)
@@ -267,7 +267,7 @@ function drawChart(series, currency, extraSeries = []) {
     const chgHtml = prevPt ? ` <span style="color:${chg >= 0 ? downCol : upCol}">${chg >= 0 ? "+" : ""}${chg.toFixed(1)}%</span>` : "";
     if (chartType === "candle" && candleGroups.length) {
       const cg = candleGroups.reduce((best, g2) => (Math.abs(g2.cx - cx) < Math.abs(best.cx - cx) ? g2 : best), candleGroups[0]);
-      tip.innerHTML = `${fmtDate(cg.date)}<br>A ${fmtPrice(cg.o, currency)} · Y ${fmtPrice(cg.h, currency)}<br>D ${fmtPrice(cg.l, currency)} · K <b>${fmtPrice(cg.c, currency)}</b>${chgHtml}`;
+      tip.innerHTML = `${fmtDate(cg.date)}<br>O ${fmtPrice(cg.o, currency)} · H ${fmtPrice(cg.h, currency)}<br>L ${fmtPrice(cg.l, currency)} · C <b>${fmtPrice(cg.c, currency)}</b>${chgHtml}`;
     } else {
       tip.innerHTML = `${fmtDate(pt.date)} · <b>${fmtPrice(pt.price, currency)}</b>${chgHtml}`;
     }
@@ -338,20 +338,20 @@ function renderLegend() {
   if (!crossSeries.length && groupMin.length < 2) { el.hidden = true; el.innerHTML = ""; return; }
   const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
   const cur = state.data?.product?.currency || "TRY";
-  const ownSite = state.data?.product?.site || "bu site";
+  const ownSite = state.data?.product?.site || "this page";
   const ownPrice = Number(state.data?.product?.price);
   const chips = [`<span class="lg"><i style="background:#7A9B7E"></i>${esc(ownSite)}</span>`];
-  if (groupMin.length >= 2) chips.push(`<span class="lg"><i style="background:${MIN_COLOR}"></i>en düşük · ${groupItems.length + 1} ilan</span>`);
+  if (groupMin.length >= 2) chips.push(`<span class="lg"><i style="background:${MIN_COLOR}"></i>lowest · ${groupItems.length + 1} listings</span>`);
   for (const s of crossSeries) {
-    chips.push(`<span class="lg"><i style="background:${s.color}"></i>${esc(s.site)}${s.sameSite ? " · başka ilan" : ""}${s.lastPrice != null ? " · " + fmtPrice(s.lastPrice, cur) : ""}</span>`);
+    chips.push(`<span class="lg"><i style="background:${s.color}"></i>${esc(s.site)}${s.sameSite ? " · another listing" : ""}${s.lastPrice != null ? " · " + fmtPrice(s.lastPrice, cur) : ""}</span>`);
   }
   const cheap = groupItems.filter((s) => Number.isFinite(s.lastPrice))[0];
-  let tail = "düz: bu sayfa · kesikli: diğer ilanlar · gri: günün en düşüğü";
+  let tail = "solid: this page · dashed: other listings · gray: daily lowest";
   if (cheap && Number.isFinite(ownPrice) && ownPrice > 0) {
     const diff = ((cheap.lastPrice - ownPrice) / ownPrice) * 100;
     tail = diff < -0.05
-      ? `en ucuz ilan ${esc(cheap.site)} · ${fmtPrice(cheap.lastPrice, cur)} · bu sayfadan %${Math.abs(diff).toFixed(1)} düşük`
-      : `bu sayfa en ucuz ilan · en yakın rakip %${Math.abs(diff).toFixed(1)} ${diff > 0 ? "pahalı" : "eşit"}`;
+      ? `cheapest listing ${esc(cheap.site)} · ${fmtPrice(cheap.lastPrice, cur)} · ${Math.abs(diff).toFixed(1)}% below this page`
+      : `this page is the cheapest · nearest rival ${Math.abs(diff).toFixed(1)}% ${diff > 0 ? "more expensive" : "equal"}`;
   }
   el.innerHTML = chips.join("") + `<span class="lg dim">${tail}</span>`;
   el.hidden = false;
@@ -363,7 +363,7 @@ function paint() {
   const series = seriesFor(state.days);
   // "en düşük" çizgisi ilk ek seri olur; kesikli çizim yolu onu da kapsar
   const extras = groupMin.length >= 2
-    ? [{ site: "en düşük", color: MIN_COLOR, points: groupMin }, ...crossSeries]
+    ? [{ site: "lowest", color: MIN_COLOR, points: groupMin }, ...crossSeries]
     : crossSeries;
   drawChart(series, p.currency, extras);
   renderTable(series, p.currency);
@@ -436,13 +436,13 @@ function renderExplain(s) {
   const el = $("explain");
   if (s.isFakeDiscount) {
     el.className = "explain bad";
-    el.innerHTML = `<b>⚠ Sahte indirim şüphesi</b>
-      <span class="dim">Fiyat önce zamlandı, sonra "indirim"le eski seviyeye döndü. Geçmişe bak.</span>`;
+    el.innerHTML = `<b>⚠ Fake discount suspected</b>
+      <span class="dim">Price was raised first, then returned to the old level under a "discount" label. Check the history.</span>`;
     el.hidden = false;
   } else if (s.isRealDeal) {
     el.className = "explain good";
-    el.innerHTML = `<b>✓ Gerçek fırsat</b>
-      <span class="dim">Son 90 günün en düşüğü (${s.sampleCount} kayıt).</span>`;
+    el.innerHTML = `<b>✓ Real deal</b>
+      <span class="dim">Lowest price in the last 90 days (${s.sampleCount} records).</span>`;
     el.hidden = false;
   } else {
     el.hidden = true;
@@ -455,14 +455,14 @@ function renderReviews(data) {
   const countEl = $("reviewsCount");
   const reviews = data.product?.reviews || [];
   const total = data.product?.trust?.reviewCount ?? (data.product?.reviewCount ?? null);
-  const kaynak = reviews.length ? (reviews[0].source === "page" ? "sayfa görünümü" : "JSON-LD") : "";
+  const kaynak = reviews.length ? (reviews[0].source === "page" ? "page view" : "JSON-LD") : "";
   countEl.textContent = reviews.length
-    ? `${total != null ? total.toLocaleString("tr-TR") + " yorum içinden ilk " : "ilk "}${reviews.length} tanesi · kaynak: ${kaynak}`
+    ? `${total != null ? `first ${reviews.length} of ${total.toLocaleString("en-US")} reviews` : `first ${reviews.length}`} · source: ${kaynak}`
     : "";
   if (!reviews.length) {
     list.innerHTML = total != null
-      ? `<li class="dim"><b>${total.toLocaleString("tr-TR")} yorum</b> var; metinler geç yükleniyor olabilir, sayfayı kaydırıp tekrar dene.</li>`
-      : `<li class="dim">Okunabilir yorum bulunamadı.</li>`;
+      ? `<li class="dim"><b>${total.toLocaleString("en-US")} reviews</b> exist; texts may load late — scroll the page and retry.</li>`
+      : `<li class="dim">No readable reviews found.</li>`;
     return;
   }
   hBars($("reviewsChart"), [5, 4, 3, 2, 1]
@@ -487,7 +487,7 @@ async function loadCrossHistory(it) {
       .map((h) => ({ date: h.recorded_date || h.date, price: Number(h.price) }))
       .filter((p) => p.date && Number.isFinite(p.price));
     if (!series.length) {
-      $("crossLabel").textContent = `${it.title} için geçmiş kaydı yok.`;
+      $("crossLabel").textContent = `No recorded history for ${it.title}.`;
       $("crossBanner").hidden = false;
       return;
     }
@@ -496,10 +496,10 @@ async function loadCrossHistory(it) {
     renderTable(series, it.currency || "TRY");
     crossActive = true;
     $("chartLegend").hidden = true;
-    $("crossLabel").textContent = `Başka sitedeki geçmiş: ${it.title} (${it.site}) · ${series.length} kayıt`;
+    $("crossLabel").textContent = `History from another site: ${it.title} (${it.site}) · ${series.length} records`;
     $("crossBanner").hidden = false;
   } catch {
-    $("crossLabel").textContent = "Geçmiş yüklenemedi.";
+    $("crossLabel").textContent = "History could not be loaded.";
     $("crossBanner").hidden = false;
   }
 }
@@ -517,12 +517,12 @@ async function loadPool() {
   try {
     const res = await chrome.runtime.sendMessage({ type: "PRICE_TRACKER_POOL" });
     const items = (res?.items || []).filter((i) => i.title && !isSearchPath(i.url));
-    meta.textContent = `${items.length} ürün`;
+    meta.textContent = `${items.length} products`;
     const pb = $("poolBadge");
     if (pb) pb.textContent = items.length ? String(items.length) : "";
     if (!items.length) {
       hBars($("poolChart"), []);
-      box.innerHTML = `<span class="dim">Havuz boş — ürün sayfalarını ziyaret ettikçe burada birikir.</span>`;
+      box.innerHTML = `<span class="dim">Pool is empty — visit product pages and they accumulate here.</span>`;
       return;
     }
     const sorted = [...items].sort((a, b) => (b.lastAttempt || 0) - (a.lastAttempt || 0)).slice(0, 6);
@@ -530,7 +530,7 @@ async function loadPool() {
       `<div class="similar-item"><span class="chip">${esc(it.site || "?")}</span>` +
       `<span class="s-title">${esc(it.title)}</span>` +
       `<span class="s-price">${it.lastPrice != null ? fmtPrice(it.lastPrice, it.currency) : "—"}</span>` +
-      `<button class="btn btn-sm cross-btn pool-open" data-idx="${idx}">geçmişi aç</button></div>`
+      `<button class="btn btn-sm cross-btn pool-open" data-idx="${idx}">open history</button></div>`
     ).join("");
     box._items = sorted;
     hBars($("poolChart"), sorted.filter((i) => i.lastPrice != null).slice(0, 8).map((i) => ({
@@ -544,7 +544,7 @@ async function loadPool() {
       if (it) await loadCrossHistory({ title: it.title, site: it.site, cleanUrl: it.url, currency: it.currency });
     };
   } catch {
-    box.innerHTML = `<span class="dim">Havuz okunamadı.</span>`;
+    box.innerHTML = `<span class="dim">Pool could not be read.</span>`;
   }
 }
 
@@ -555,32 +555,32 @@ async function loadSimilar(data) {
   const title = data.product?.title || "";
   const q = encodeURIComponent(title);
   links.innerHTML = [
-    ["Trendyol'da ara", `https://www.trendyol.com/sr?q=${q}`],
-    ["Hepsiburada'da ara", `https://www.hepsiburada.com/ara?q=${q}`],
-    ["Amazon'da ara", `https://www.amazon.com.tr/s?k=${q}`],
-    ["Google'da ara", `https://www.google.com/search?q=${q}`],
+    ["Search Trendyol", `https://www.trendyol.com/sr?q=${q}`],
+    ["Search Hepsiburada", `https://www.hepsiburada.com/ara?q=${q}`],
+    ["Search Amazon", `https://www.amazon.com.tr/s?k=${q}`],
+    ["Search Google", `https://www.google.com/search?q=${q}`],
   ].map(([label, url]) => `<a href="${url}" target="_blank" rel="noopener">↗ ${label}</a>`).join("");
   try {
     const res = await chrome.runtime.sendMessage({ type: "PRICE_TRACKER_SIMILAR", title, excludeUrl: data.product?.cleanUrl || null });
     const items = res?.items || [];
     if (!items.length) {
       hBars($("similarChart"), []);
-      box.innerHTML = `<span class="dim">Benzer ürün yok — havuz büyüdükçe burada çıkar.</span>`;
+      box.innerHTML = `<span class="dim">No similar products — they appear here as the pool grows.</span>`;
       return;
     }
     box.innerHTML = items.map((it, idx) => {
       const histTxt = it.history?.length
-        ? `<span class="s-hist">${it.history.slice(-3).map((hh) => fmtPrice(hh.price, it.currency)).join(" → ")} · ${it.historyCount ?? it.history.length} kayıt</span>`
+        ? `<span class="s-hist">${it.history.slice(-3).map((hh) => fmtPrice(hh.price, it.currency)).join(" → ")} · ${it.historyCount ?? it.history.length} records</span>`
         : "";
       return `<div class="similar-item"><a class="s-main" href="${esc(it.cleanUrl || "#")}" target="_blank" rel="noopener"><span class="chip">${esc(it.site || "?")}</span> <span class="s-title">${esc(it.title || "")}</span>${histTxt}</a>` +
-        `<span class="s-price">${it.lastPrice != null ? fmtPrice(it.lastPrice, it.currency) : "fiyat için siteye git"}</span>` +
+        `<span class="s-price">${it.lastPrice != null ? fmtPrice(it.lastPrice, it.currency) : "visit site for price"}</span>` +
         `<span class="dim">%${Math.round((it.score || 0) * 100)}</span>` +
-        `<button class="btn btn-sm cross-btn" data-idx="${idx}">geçmişi aç</button></div>`;
+        `<button class="btn btn-sm cross-btn" data-idx="${idx}">open history</button></div>`;
     }).join("");
     box._items = items;
     const bars = [];
     const ownP = Number(data.product?.price);
-    if (Number.isFinite(ownP) && ownP > 0) bars.push({ label: "bu sayfa", value: ownP, display: fmtPrice(ownP, data.product.currency), color: cssVar("--up", "#2F6B4F") });
+    if (Number.isFinite(ownP) && ownP > 0) bars.push({ label: "this page", value: ownP, display: fmtPrice(ownP, data.product.currency), color: cssVar("--up", "#2F6B4F") });
     items.filter((i) => i.lastPrice != null).slice(0, 6).forEach((i) => bars.push({ label: i.site || "?", value: i.lastPrice, display: fmtPrice(i.lastPrice, i.currency), color: cssVar("--dim", "#8E8C86") }));
     hBars($("similarChart"), bars);
     box.onclick = async (ev) => {
@@ -590,7 +590,7 @@ async function loadSimilar(data) {
       if (it) await loadCrossHistory(it);
     };
   } catch {
-    box.innerHTML = `<span class="dim">Benzer ürün araması yapılamadı (background yanıt vermedi).</span>`;
+    box.innerHTML = `<span class="dim">Similar search failed (background did not respond).</span>`;
   }
 }
 
@@ -692,9 +692,9 @@ function drawSales(s) {
   const avg7 = last7.length ? Math.round((last7.reduce((a, b) => a + b.sold, 0) / last7.length) * 10) / 10 : null;
   const peak = series.length ? series.reduce((a, b) => (b.sold > a.sold ? b : a), series[0]) : null;
   const parts = [];
-  if (total != null) parts.push(`toplam ${Number(total).toLocaleString("tr-TR")} satış göstergesi`);
-  if (avg7 != null) parts.push(`son ${last7.length} gün ort. ${String(avg7).replace(".", ",")}/gün`);
-  if (peak) parts.push(`patlama: ${peak.sold}/gün · ${fmtDate(peak.date)}`);
+  if (total != null) parts.push(`total ${Number(total).toLocaleString("en-US")} sales indicator`);
+  if (avg7 != null) parts.push(`last ${last7.length}-day avg ${String(avg7).replace(".", ".")}/day`);
+  if (peak) parts.push(`spike: ${peak.sold}/day · ${fmtDate(peak.date)}`);
   meta.textContent = parts.join(" · ");
   svg.innerHTML = "";
   // satış geçmişi tablosu: sayfadaki kümülatif "satıldı" sayacının gün gün hâli (en yeni üstte)
@@ -710,8 +710,8 @@ function drawSales(s) {
       const diff = prev == null ? null : Number(p.sales) - prev;
       const tr = document.createElement("tr");
       tr.innerHTML = `<td>${fmtDate(p.date)}</td>` +
-        `<td class="${diff == null ? "flat" : diff > 0 ? "sale-up" : "flat"}">${diff == null ? "—" : (diff > 0 ? "+" : "") + diff.toLocaleString("tr-TR")}</td>` +
-        `<td>${Number(p.sales).toLocaleString("tr-TR")}</td>`;
+        `<td class="${diff == null ? "flat" : diff > 0 ? "sale-up" : "flat"}">${diff == null ? "—" : (diff > 0 ? "+" : "") + diff.toLocaleString("en-US")}</td>` +
+        `<td>${Number(p.sales).toLocaleString("en-US")}</td>`;
       tbody.append(tr);
     }
     if (tbody.children.length) wrap.removeAttribute("hidden");
@@ -749,7 +749,7 @@ function drawSales(s) {
       const labelW = 90; // "patlama 148/gün" yaklaşık genişliği (12 px)
       const anchor = x + bw / 2 + 6 + labelW > W - R ? "end" : "start";
       const lx = anchor === "end" ? W - R : Math.max(L, x + bw / 2 + 6);
-      svg.append(mk("text", { x: lx.toFixed(1), y: Math.max(14, T + ih - hgt - 6).toFixed(1), "text-anchor": anchor, fill: downCol, "font-size": 12, "font-weight": 700 }, `patlama ${p.sold}/gün`));
+      svg.append(mk("text", { x: lx.toFixed(1), y: Math.max(14, T + ih - hgt - 6).toFixed(1), "text-anchor": anchor, fill: downCol, "font-size": 12, "font-weight": 700 }, `spike ${p.sold}/day`));
     }
   });
   const ticks = Math.min(6, series.length);
@@ -768,7 +768,7 @@ function renderTrust(data) {
   const listEl = $("trustSignals");
   if (!t) {
     scoreEl.textContent = "—";
-    infoEl.textContent = "Güven verisi yok (ürün bulunamadı).";
+    infoEl.textContent = "No trust data (product not found).";
     listEl.innerHTML = "";
     return;
   }
@@ -779,10 +779,10 @@ function renderTrust(data) {
   const tr = p.trust || {};
   const parts = [];
   if (tr.ratingValue != null) parts.push(`★ <b>${tr.ratingValue}/5</b>`);
-  if (tr.reviewCount != null) parts.push(`<b>${Number(tr.reviewCount).toLocaleString("tr-TR")}</b> yorum`);
-  if (tr.sellerName) parts.push(`Satıcı: <b>${esc(tr.sellerName)}</b>`);
-  if (p.layer) parts.push(`Çıkarma: <b>${esc(p.layer)}</b>`);
-  infoEl.innerHTML = parts.length ? parts.join(" · ") : "Sayfada puan/satıcı bilgisi görünmüyor.";
+  if (tr.reviewCount != null) parts.push(`<b>${Number(tr.reviewCount).toLocaleString("en-US")}</b> reviews`);
+  if (tr.sellerName) parts.push(`Seller: <b>${esc(tr.sellerName)}</b>`);
+  if (p.layer) parts.push(`Source: <b>${esc(p.layer)}</b>`);
+  infoEl.innerHTML = parts.length ? parts.join(" · ") : "No rating/seller info visible on the page.";
   const icon = { iyi: "✓", uyari: "⚠", kotu: "✕", bilgi: "i" };
   listEl.innerHTML = (t.signals || []).map((s) =>
     `<li><span class="sev sev-${s.seviye}">${icon[s.seviye] || "i"}</span>` +
@@ -816,7 +816,7 @@ function render(data) {
   if (updEl) {
     const ts = data.meta?.extractedAt || data.product?.scrapedAt;
     const d = ts ? new Date(ts) : null;
-    updEl.textContent = d && !isNaN(d) ? `son ölçüm ${String(d.getHours()).padStart(2, "0")}:${String(d.getMinutes()).padStart(2, "0")}` : "";
+    updEl.textContent = d && !isNaN(d) ? `last measured ${String(d.getHours()).padStart(2, "0")}:${String(d.getMinutes()).padStart(2, "0")}` : "";
   }
 
   if (p.image) {
@@ -840,8 +840,8 @@ function render(data) {
   $("lowDate").textContent = loPt ? fmtDate(loPt.date) : "";
   $("avg").textContent = fmtPrice(s?.averagePrice, p.currency);
   $("samples").textContent = h.length > 1
-    ? `${h.length} kayıt · ${fmtDate(h[0].date)} → ${fmtDate(h[h.length - 1].date)}`
-    : `${s?.sampleCount ?? 0} kayıt`;
+    ? `${h.length} records · ${fmtDate(h[0].date)} → ${fmtDate(h[h.length - 1].date)}`
+    : `${s?.sampleCount ?? 0} records`;
   $("high").textContent = fmtPrice(s?.highestPrice, p.currency);
   const kb = $("kayitBadge");
   if (kb) kb.textContent = h.length ? String(h.length) : "";
@@ -975,13 +975,13 @@ document.querySelectorAll(".ct").forEach((b) =>
 $("chartBigBtn")?.addEventListener("click", (e) => {
   e.stopPropagation();
   chartBig = !chartBig;
-  e.currentTarget.textContent = chartBig ? "⤢ küçült" : "⤢ büyüt";
+  e.currentTarget.textContent = chartBig ? "⤢ shrink" : "⤢ expand";
   if (state.data) paint();
 });
 $("salesBigBtn")?.addEventListener("click", (e) => {
   e.stopPropagation();
   salesBig = !salesBig;
-  e.currentTarget.textContent = salesBig ? "⤢ küçült" : "⤢ büyüt";
+  e.currentTarget.textContent = salesBig ? "⤢ shrink" : "⤢ expand";
   if (state.data?.stats) drawSales(state.data.stats);
 });
 
@@ -1018,33 +1018,33 @@ $("back2").addEventListener("click", boot);
 
 // --- sürekli toplayıcı durumu ------------------------------------------------
 function fmtAgo(ts) {
-  if (!ts) return "hiç çalışmadı";
+  if (!ts) return "never run";
   const s = Math.floor((Date.now() - ts) / 1000);
-  if (s < 60) return `${s} sn önce`;
-  if (s < 3600) return `${Math.floor(s / 60)} dk önce`;
-  return `${Math.floor(s / 3600)} sa önce`;
+  if (s < 60) return `${s}s ago`;
+  if (s < 3600) return `${Math.floor(s / 60)}m ago`;
+  return `${Math.floor(s / 3600)}h ago`;
 }
 
 async function loadCollector() {
   const el = $("collector");
   try {
     const res = await chrome.runtime.sendMessage({ type: "PRICE_TRACKER_STATUS" });
-    if (!res?.ok) return (el.textContent = "toplayıcı: hata");
+    if (!res?.ok) return (el.textContent = "collector: error");
     const s = res.status || {};
     const dot = s.running ? "↻" : s.lastRun ? "●" : "○";
     const color = s.running ? "var(--warn,#f5a623)" : s.lastRun ? "var(--accent)" : "var(--dim)";
-    const depo = res.storage === "supabase" ? "supabase" : "yerel";
-    el.innerHTML = `<span style="color:${color}">${dot}</span> ${res.pool} ürün · ${depo} · ${
-      s.lastRun ? `son tur ${fmtAgo(s.lastRun)} (${s.written ?? 0} yazıldı${s.errors ? `, ${s.errors} hata` : ""})` : "tur bekliyor"
+    const depo = res.storage === "supabase" ? "supabase" : "local";
+    el.innerHTML = `<span style="color:${color}">${dot}</span> ${res.pool} products · ${depo} · ${
+      s.lastRun ? `last run ${fmtAgo(s.lastRun)} (${s.written ?? 0} written${s.errors ? `, ${s.errors} errors` : ""})` : "waiting for first run"
     }`;
   } catch {
-    el.textContent = "toplayıcı: erişilemedi";
+    el.textContent = "collector: unreachable";
   }
 }
 
 $("scanNow").addEventListener("click", async () => {
   const el = $("collector");
-  el.textContent = "↻ tur çalışıyor…";
+  el.textContent = "↻ running…";
   try {
     await chrome.runtime.sendMessage({ type: "PRICE_TRACKER_COLLECT_NOW" });
   } catch {}

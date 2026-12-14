@@ -256,7 +256,7 @@ async function trackProduct(product) {
       supabaseReady = true;
     } catch (e) {
       await pushStatus({ lastBridgeError: String(e.message || e).slice(0, 200) });
-      console.warn("[FiyatTakip] supabase atlandı:", e.message || e);
+      console.warn("[PriceTrack] supabase atlandı:", e.message || e);
     }
   }
 
@@ -500,7 +500,7 @@ async function refreshTracked(cleanUrl, entry) {
         wrote = true;
       }
     } catch (e) {
-      console.warn("[FiyatTakip] toplama: supabase atlandı:", e.message || e);
+      console.warn("[PriceTrack] collection: supabase skipped:", e.message || e);
     }
   }
 
@@ -510,7 +510,7 @@ async function refreshTracked(cleanUrl, entry) {
       chrome.notifications.create(`price-drop-${cleanUrl}`, {
         type: "basic",
         iconUrl: chrome.runtime.getURL("icons/icon128.png"),
-        title: "Fiyat düştü",
+        title: "Price drop",
         message: `${product.title}: ${entry.lastPrice} → ${found.price} ${product.currency || ""}`,
         priority: 1,
       });
@@ -618,7 +618,7 @@ async function collectCycle() {
       due: due.length,
     });
 
-    console.log(`[FiyatTakip] toplama turu: ${checked} bakıldı, ${written} yazıldı, ${errors} hata`);
+    console.log(`[PriceTrack] collection run: ${checked} checked, ${written} written, ${errors} errors`);
   } finally {
     cycleRunning = false;
   }
@@ -818,7 +818,7 @@ chrome.runtime.onMessage.addListener((msg, _sender, sendResponse) => {
 });
 
 ensureAlarm();
-console.log("[FiyatTakip] background hazır — sürekli toplayıcı aktif", {
+console.log("[PriceTrack] background ready — continuous collector on", {
   periodMin: COLLECT_PERIOD_MIN,
   supabaseConfigured: !SUPABASE_URL.includes("YOUR-PROJECT-REF"),
 });

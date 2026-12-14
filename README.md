@@ -1,8 +1,13 @@
-# Fiyat Takip — Universal Price-History Chrome Extension
+# PriceTrack — Universal Price-History Chrome Extension
 
 Tracks a product's day-by-day price history across Trendyol, Hepsiburada, Amazon TR,
 N11, Zara and Shopify stores. Flags fake discounts, compares the same product across
 sites, and keeps watch with a continuous collector.
+
+**Why PriceTrack?** Most price trackers are paid, account-gated, single-store, or send
+your browsing to their servers. PriceTrack is free and open-source, works locally with
+no account and no backend, covers multiple stores in one panel, and catches the tricks
+paid tools miss: inflated-then-"discounted" prices and fake sales spikes.
 
 ![Panel screenshot](ekran-goruntusu.png)
 
@@ -46,7 +51,7 @@ sites, and keeps watch with a continuous collector.
 - `background.js` — MV3 service worker: Supabase bridge, local history, continuous collector
 - `dashboard.*` — 7-tab panel with hand-rolled SVG charts
 - `popup.*` — toolbar popup
-- `ILETISIM.md` — development logbook (multi-bot coordination notes, Turkish)
+- `DEVELOPMENT_LOG.md` — development logbook (multi-bot coordination notes)
 
 UI strings are Turkish; the codebase is language-light and easy to localize.
 

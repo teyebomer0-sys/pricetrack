@@ -1,24 +1,24 @@
 <!DOCTYPE html>
-<html lang="tr">
+<html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <title>Fiyat Takip</title>
+  <title>PriceTrack</title>
   <link rel="stylesheet" href="popup.css" />
 </head>
 <body>
   <header class="hd">
-    <span class="logo">◈ fiyat<span class="accent">takip</span></span>
-    <button id="themeBtn" class="btn" style="flex:none;padding:6px 10px" title="Tema: koyu / simsiyah / beyaz">◐</button>
+    <span class="logo">◈ price<span class="accent">track</span></span>
+    <button id="themeBtn" class="btn" style="flex:none;padding:6px 10px" title="Theme: dark / pitch black / white">◐</button>
     <span id="site" class="chip">—</span>
   </header>
 
   <main id="view">
-    <div id="loading" class="state">okunuyor…</div>
+    <div id="loading" class="state">loading…</div>
 
     <div id="empty" class="state" hidden>
       <div class="state-ico">∅</div>
-      <p>bu sayfada ürün/fiyat bulunamadı</p>
-      <p class="dim">3 katmanlı okuyucu (JSON-LD → meta → DOM) tükendi</p>
+      <p>no product/price found on this page</p>
+      <p class="dim">3-layer reader (JSON-LD → meta → DOM) exhausted</p>
     </div>
 
     <section id="card" hidden>
@@ -36,8 +36,8 @@
       </div>
 
       <div class="badges">
-        <span id="fake" class="badge badge-bad" hidden>⚠ sahte indirim</span>
-        <span id="deal" class="badge badge-good" hidden>✓ gerçek fırsat</span>
+        <span id="fake" class="badge badge-bad" hidden>⚠ fake discount</span>
+        <span id="deal" class="badge badge-good" hidden>✓ real deal</span>
         <span id="neutral" class="badge badge-mute" hidden>—</span>
         <span id="trustScore" class="badge badge-mute" hidden>—</span>
       </div>
@@ -45,23 +45,23 @@
       <div id="reviewLine" class="dim" hidden></div>
       <div class="chart-box">
         <div class="chart-hd">
-          <span class="label">fiyat geçmişi</span>
+          <span class="label">price history</span>
           <span id="samples" class="dim mono"></span>
         </div>
-        <svg id="spark" viewBox="0 0 320 72" preserveAspectRatio="none" role="img" aria-label="fiyat grafiği"></svg>
+        <svg id="spark" viewBox="0 0 320 72" preserveAspectRatio="none" role="img" aria-label="price chart"></svg>
       </div>
 
       <div class="stats">
-        <div class="stat"><span class="label">en düşük</span><b id="low" class="mono">—</b></div>
-        <div class="stat"><span class="label">ortalama</span><b id="avg" class="mono">—</b></div>
-        <div class="stat"><span class="label">en yüksek</span><b id="high" class="mono">—</b></div>
+        <div class="stat"><span class="label">lowest</span><b id="low" class="mono">—</b></div>
+        <div class="stat"><span class="label">average</span><b id="avg" class="mono">—</b></div>
+        <div class="stat"><span class="label">highest</span><b id="high" class="mono">—</b></div>
       </div>
     </section>
   </main>
 
   <footer class="ft">
-    <button id="refresh" class="btn">↻ yenile</button>
-    <button id="openDash" class="btn btn-p">paneli aç →</button>
+    <button id="refresh" class="btn">↻ refresh</button>
+    <button id="openDash" class="btn btn-p">open panel →</button>
   </footer>
 
   <div id="toast" class="toast" hidden></div>

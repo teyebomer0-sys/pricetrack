@@ -1,8 +1,8 @@
 {
   "manifest_version": 3,
-  "name": "Evrensel Fiyat Takip ve Sahte İndirim Dedektörü",
+  "name": "PriceTrack — Universal Price History & Fake-Discount Detector",
   "version": "1.0.0",
-  "description": "Trendyol, Hepsiburada, Amazon, N11, Zara ve Shopify tabanlı mağazalarda fiyat geçmişi tutar, sahte indirimi yakalar. Kitle kaynaklı, sıfır sunucu maliyeti.",
+  "description": "Price history, fake-discount detection and cross-site comparison for Trendyol, Hepsiburada, Amazon, N11, Zara and Shopify. Crowdsourced, near-zero server cost.",
   "permissions": ["storage", "alarms", "activeTab", "scripting", "notifications"],
   "host_permissions": [
     "<all_urls>",
@@ -21,7 +21,7 @@
     }
   ],
   "action": {
-    "default_title": "Fiyat Takip",
+    "default_title": "PriceTrack",
     "default_popup": "popup.html",
     "default_icon": {
       "16": "icons/icon16.png",

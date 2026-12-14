@@ -56,7 +56,7 @@ function drawSpark(svg, series) {
   if (series.length === 1) {
     svg.append(mk("line", { x1: 0, y1: H / 2, x2: W, y2: H / 2, stroke: "upCol", "stroke-width": 1.2, "stroke-dasharray": "4 5", opacity: 0.5 }));
     svg.append(mk("circle", { cx: W - 8, cy: H / 2, r: 3, fill: "upCol" }));
-    svg.append(mk("text", { x: 4, y: H / 2 - 8, fill: "#a79c8d", "font-size": 10, "font-family": "monospace" }, "tek kayıt — grafik her gün büyür"));
+    svg.append(mk("text", { x: 4, y: H / 2 - 8, fill: "#a79c8d", "font-size": 10, "font-family": "monospace" }, "single record — chart grows daily"));
     return;
   }
 
@@ -113,14 +113,14 @@ function render(data) {
   $("fake").hidden = !s?.isFakeDiscount;
   $("deal").hidden = !s?.isRealDeal;
   $("neutral").hidden = !!(s?.isFakeDiscount || s?.isRealDeal);
-  $("neutral").textContent = s?.isRealDeal ? "" : "nötr fiyat";
+  $("neutral").textContent = s?.isRealDeal ? "" : "neutral price";
 
   // güven rozeti (skor content.js computeTrust'ten gelir)
   const ts = $("trustScore");
   const tscore = data.trust?.score;
   if (tscore != null) {
     ts.hidden = false;
-    ts.textContent = `güven ${tscore}/100`;
+    ts.textContent = `trust ${tscore}/100`;
     ts.className = "badge " + (tscore >= 75 ? "badge-good" : tscore >= 45 ? "badge-mute" : "badge-bad");
   } else {
     ts.hidden = true;
@@ -131,13 +131,13 @@ function render(data) {
   const trInfo = data.product?.trust || {};
   if (trInfo.reviewCount != null || trInfo.ratingValue != null) {
     rl.hidden = false;
-    rl.textContent = `★ ${trInfo.ratingValue ?? "—"} · ${trInfo.reviewCount != null ? trInfo.reviewCount.toLocaleString("tr-TR") + " yorum" : "yorum verisi yok"}`;
+    rl.textContent = `★ ${trInfo.ratingValue ?? "—"} · ${trInfo.reviewCount != null ? trInfo.reviewCount.toLocaleString("en-US") + " reviews" : "no review data"}`;
   } else {
     rl.hidden = true;
   }
 
   drawSpark($("spark"), s?.history || []);
-  $("samples").textContent = s ? `${s.sampleCount} kayıt` : "";
+  $("samples").textContent = s ? `${s.sampleCount} records` : "";
   $("low").textContent = fmtPrice(s?.lowestPrice, p.currency);
   $("avg").textContent = fmtPrice(s?.averagePrice, p.currency);
   $("high").textContent = fmtPrice(s?.highestPrice, p.currency);
@@ -179,7 +179,7 @@ $("refresh").addEventListener("click", async () => {
   } catch {}
   const data = await getData();
   if (data) render(data);
-  toast("güncel ✓");
+  toast("updated ✓");
 });
 
 $("openDash").addEventListener("click", () => {

@@ -6,7 +6,7 @@
 
 (() => {
   "use strict";
-  const NS = "[FiyatTakip]";
+  const NS = "[PriceTrack]";
   const state = {
     lastUrl: location.href,
     product: null,   // son çıkarılan ürün
@@ -403,42 +403,42 @@
 
     const r = product?.ratingValue;
     if (r != null) {
-      if (r >= 4.2) add("rating", "Ürün puanı yüksek", "iyi", 25, `★ ${r} / 5`);
-      else if (r >= 3.8) add("rating", "Ürün puanı iyi", "iyi", 18, `★ ${r} / 5`);
-      else if (r >= 3.0) add("rating", "Ürün puanı orta", "uyari", 8, `★ ${r} / 5`);
-      else add("rating", "Ürün puanı düşük", "kotu", 0, `★ ${r} / 5`);
-    } else add("rating", "Ürün puanı bulunamadı", "bilgi", 0, "Sayfada puan görünmüyor");
+      if (r >= 4.2) add("rating", "High product rating", "iyi", 25, `★ ${r} / 5`);
+      else if (r >= 3.8) add("rating", "Good product rating", "iyi", 18, `★ ${r} / 5`);
+      else if (r >= 3.0) add("rating", "Average product rating", "uyari", 8, `★ ${r} / 5`);
+      else add("rating", "Low product rating", "kotu", 0, `★ ${r} / 5`);
+    } else add("rating", "No rating found", "bilgi", 0, "No rating visible on the page");
 
     const rc = product?.reviewCount;
     if (rc != null) {
       const p = rc >= 500 ? 20 : rc >= 100 ? 15 : rc >= 20 ? 10 : rc >= 1 ? 5 : 0;
-      add("reviews", "Yorum hacmi", p >= 10 ? "iyi" : p > 0 ? "bilgi" : "uyari", p,
-        `${rc.toLocaleString("tr-TR")} yorum/değerlendirme`);
-    } else add("reviews", "Yorum verisi yok", "bilgi", 0, "Yorum sayısı sayfada görünmüyor");
+      add("reviews", "Review volume", p >= 10 ? "iyi" : p > 0 ? "bilgi" : "uyari", p,
+        `${rc.toLocaleString("en-US")} reviews`);
+    } else add("reviews", "No review data", "bilgi", 0, "Review count not visible on the page");
 
-    if (product?.sellerName) add("seller", "Satıcı bilgisi var", "iyi", 15, product.sellerName);
-    else add("seller", "Satıcı bilgisi görünmüyor", "bilgi", 0, "Sayfada satıcı adı bulunamadı");
+    if (product?.sellerName) add("seller", "Seller info present", "iyi", 15, product.sellerName);
+    else add("seller", "No seller info visible", "bilgi", 0, "Seller name not found on the page");
 
-    if (product?.image) add("image", "Ürün görseli var", "iyi", 10, "");
-    else add("image", "Ürün görseli yok", "uyari", 0, "Görsel eksikliği dikkat işaretidir");
+    if (product?.image) add("image", "Product image present", "iyi", 10, "");
+    else add("image", "No product image", "uyari", 0, "Missing image is a warning sign");
 
     const sc = stats?.sampleCount || 0;
-    if (sc >= 30) add("history", "Fiyat geçmişi birikmiş", "iyi", 10, `${sc} günlük kayıt`);
-    else if (sc >= 7) add("history", "Fiyat geçmişi oluşuyor", "bilgi", 7, `${sc} günlük kayıt`);
-    else if (sc >= 3) add("history", "Fiyat geçmişi kısa", "bilgi", 4, `${sc} günlük kayıt`);
+    if (sc >= 30) add("history", "Long price history", "iyi", 10, `${sc} daily records`);
+    else if (sc >= 7) add("history", "Price history building", "bilgi", 7, `${sc} daily records`);
+    else if (sc >= 3) add("history", "Short price history", "bilgi", 4, `${sc} daily records`);
     // 1-2 kayıtta "geçmiş yok" demek yanlıştı: kayıt var, grafik yeni başlıyor.
-    else if (sc >= 1) add("history", "Fiyat geçmişi yeni başladı", "bilgi", 2, `${sc} kayıt — her gün büyür`);
-    else add("history", "Fiyat geçmişi yok", "bilgi", 0, "Bu üründe henüz geçmiş birikmedi");
+    else if (sc >= 1) add("history", "Price history just started", "bilgi", 2, `${sc} records — grows daily`);
+    else add("history", "No price history yet", "bilgi", 0, "Nothing recorded for this product yet");
 
     if (stats?.isFakeDiscount)
-      add("fakeDiscount", "Sahte indirim deseni", "kotu", -25, "Fiyat önce şişirilip sonra 'indirim' yapılmış olabilir");
+      add("fakeDiscount", "Fake-discount pattern", "kotu", -25, "Price may have been inflated before the 'discount'");
 
     if (stats?.averagePrice && product?.price > 0 && product.price < stats.averagePrice * 0.6 && sc >= 7)
-      add("tooCheap", "Ortalamaya göre aşırı ucuz", "uyari", -15,
-        `Ortalama ${Math.round(stats.averagePrice)} iken ${product.price} — varyant/fiyat hatası ihtimaline karşı kontrol et`);
+      add("tooCheap", "Far below average", "uyari", -15,
+        `Average is ${Math.round(stats.averagePrice)} vs ${product.price} — check for a variant/price error`);
 
     score = Math.max(0, Math.min(100, score));
-    const seviye = score >= 75 ? "yüksek" : score >= 45 ? "orta" : score >= 25 ? "düşük" : "çok düşük";
+    const seviye = score >= 75 ? "high" : score >= 45 ? "medium" : score >= 25 ? "low" : "very low";
     return { score, seviye, signals };
   }
 
@@ -631,9 +631,9 @@
     };
     window.__PRICE_TRACKER_DATA__ = data;
     window.dispatchEvent(new CustomEvent("PriceTrackerReady", { detail: data }));
-    console.groupCollapsed(`${NS} veri hazır → window.__PRICE_TRACKER_DATA__`);
-    console.log("ürün:", data.product);
-    console.log("istatistik:", data.stats);
+    console.groupCollapsed(`${NS} data ready → window.__PRICE_TRACKER_DATA__`);
+    console.log("product:", data.product);
+    console.log("stats:", data.stats);
     console.groupEnd();
     return data;
   }
@@ -668,11 +668,11 @@
           // yerel geçmiş de geçerli veri: supabaseReady sadece sunucu yazdıysa true
           supabaseReady = res.storage === "supabase";
         } else {
-          console.warn(`${NS} supabase hatası (yerel geçmişle devam):`, res?.error);
+          console.warn(`${NS} supabase error (continuing with local history):`, res?.error);
         }
         chrome.runtime.sendMessage({ type: "PRICE_TRACKER_REGISTER", payload: product }).catch(() => {});
       } catch (e) {
-        console.warn(`${NS} background yok (reload gerekli olabilir):`, e?.message);
+        console.warn(`${NS} background unreachable (a reload may be needed):`, e?.message);
       }
 
       state.history = history;
@@ -757,5 +757,5 @@
     similar: (title, excludeUrl) => chrome.runtime.sendMessage({ type: "PRICE_TRACKER_SIMILAR", title, excludeUrl }),
   };
 
-  console.log(`${NS} content script enjekte edildi`, location.href);
+  console.log(`${NS} content script injected`, location.href);
 })();
