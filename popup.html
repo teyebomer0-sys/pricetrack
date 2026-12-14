@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>PriceTrack</title>
+  <link rel="stylesheet" href="popup.css" />
+</head>
+<body>
+  <header class="hd">
+    <span class="logo">◈ price<span class="accent">track</span></span>
+    <button id="themeBtn" class="btn" style="flex:none;padding:6px 10px" title="Theme: dark / pitch black / white">◐</button>
+    <span id="site" class="chip">—</span>
+  </header>
+
+  <main id="view">
+    <div id="loading" class="state">loading…</div>
+
+    <div id="empty" class="state" hidden>
+      <div class="state-ico">∅</div>
+      <p>no product/price found on this page</p>
+      <p class="dim">3-layer reader (JSON-LD → meta → DOM) exhausted</p>
+    </div>
+
+    <section id="card" hidden>
+      <div class="row">
+        <img id="thumb" class="thumb" alt="" hidden />
+        <div class="info">
+          <h1 id="title">—</h1>
+          <div class="sub"><span id="layer" class="chip chip-sm">—</span><span id="scraped" class="dim"></span></div>
+        </div>
+      </div>
+
+      <div class="price-row">
+        <div class="price" id="price">—</div>
+        <div id="delta" class="delta">—</div>
+      </div>
+
+      <div class="badges">
+        <span id="fake" class="badge badge-bad" hidden>⚠ fake discount</span>
+        <span id="deal" class="badge badge-good" hidden>✓ real deal</span>
+        <span id="neutral" class="badge badge-mute" hidden>—</span>
+        <span id="trustScore" class="badge badge-mute" hidden>—</span>
+      </div>
+
+      <div id="reviewLine" class="dim" hidden></div>
+      <div class="chart-box">
+        <div class="chart-hd">
+          <span class="label">price history</span>
+          <span id="samples" class="dim mono"></span>
+        </div>
+        <svg id="spark" viewBox="0 0 320 72" preserveAspectRatio="none" role="img" aria-label="price chart"></svg>
+      </div>
+
+      <div class="stats">
+        <div class="stat"><span class="label">lowest</span><b id="low" class="mono">—</b></div>
+        <div class="stat"><span class="label">average</span><b id="avg" class="mono">—</b></div>
+        <div class="stat"><span class="label">highest</span><b id="high" class="mono">—</b></div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="ft">
+    <button id="refresh" class="btn">↻ refresh</button>
+    <button id="openDash" class="btn btn-p">open panel →</button>
+  </footer>
+
+  <div id="toast" class="toast" hidden></div>
+  <script src="popup.js"></script>
+</body>
+</html>

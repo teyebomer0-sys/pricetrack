@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta property="og:title" content="Kablosuz Kulaklık Pro — SesLab" />
+  <meta property="og:image" content="https://placehold.co/200x200/111/1db954?text=SL" />
+  <title>Kablosuz Kulaklık Pro — SesLab | Demo Mağaza (Değişen Fiyat)</title>
+  <!-- bilerek JSON-LD/meta fiyat YOK: DOM katmanı güncel fiyatı okusun (değişen fiyat demosu) -->
+  <style>
+    body { background: #161513; color: #f4efe6; font: 16px/1.5 Inter, system-ui, sans-serif;
+           display: grid; place-items: center; min-height: 100vh; margin: 0; }
+    .card { background: #201e1b; border: 1px solid #38332b; border-radius: 16px; padding: 34px; width: 440px; text-align: center; }
+    h1 { font-size: 21px; margin-bottom: 10px; }
+    .price { font: 700 44px/1.15 "Cascadia Code", Consolas, monospace; color: #35b99a; margin: 10px 0; }
+    .dim { color: #a79c8d; font-size: 12.5px; font-family: Consolas, monospace; }
+    .step { color: #e08a63; font-weight: 700; }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <div class="dim">demo · değişen fiyat sayfası (geçmiş birikimi kanıtı)</div>
+    <h1>Kablosuz Kulaklık Pro — SesLab</h1>
+    <div class="price" id="price">₺1.299,90</div>
+    <div class="dim">adım: <span class="step" id="step">0</span> · fiyat 12 sn'de bir değişir, eklenti her değişimi geçmişe yazar</div>
+  </div>
+  <script>
+    const SEQ = ["1.299,90", "1.249,90", "1.199,90", "1.099,90", "1.199,90", "1.299,90"];
+    let i = 0;
+    setInterval(() => {
+      i = (i + 1) % SEQ.length;
+      document.getElementById("price").textContent = "₺" + SEQ[i];
+      document.getElementById("step").textContent = String(i);
+    }, 12000);
+  </script>
+</body>
+</html>

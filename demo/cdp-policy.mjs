@@ -1,0 +1,42 @@
+// [[CDP — chrome://policy + chrome://extensions hata kartları]]
+async function readPage(url, waitMs = 3000) {
+  const r0 = await fetch(`http://127.0.0.1:9222/json/new?${url}`, { method: "PUT" });
+  const page = await r0.json();
+  const ws = new WebSocket(page.webSocketDebuggerUrl);
+  const pending = new Map();
+  let id = 0;
+  ws.onmessage = (e) => {
+    const m = JSON.parse(e.data);
+    if (m.id && pending.has(m.id)) { pending.get(m.id)(m); pending.delete(m.id); }
+  };
+  const send = (method, params = {}) =>
+    new Promise((res, ext) => {
+      const i = ++id;
+      pending.set(i, (m) => (m.error ? ext(new Error(m.error.message)) : res(m)));
+      ws.send(JSON.stringify({ id: i, method, params }));
+    });
+  await new Promise((r) => (ws.onopen = r));
+  await send("Runtime.enable");
+  await new Promise((r) => setTimeout(r, waitMs));
+  const expr = `(() => {
+    const out = [];
+    const walk = (root, depth) => {
+      if (!root || depth > 14) return;
+      if (root.querySelectorAll) {
+        for (const el of root.querySelectorAll("*")) {
+          if (el.shadowRoot) walk(el.shadowRoot, depth + 1);
+          const t = (el.childNodes ? [...el.childNodes].filter(n => n.nodeType === 3).map(n => n.textContent).join("") : "").trim();
+          if (t) out.push(t);
+        }
+      }
+    };
+    walk(document, 0);
+    return out.join(" | ").slice(0, 5000);
+  })()`;
+  const r = await send("Runtime.evaluate", { expression: expr, returnByValue: true });
+  ws.close();
+  return r.result?.result?.value || r.result?.exceptionDetails?.text || "";
+}
+
+console.log("=== chrome://policy ===");
+console.log(await readPage("chrome://policy"));
