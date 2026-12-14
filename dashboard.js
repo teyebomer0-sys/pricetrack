@@ -366,6 +366,8 @@ function paint() {
     ? [{ site: "lowest", color: MIN_COLOR, points: groupMin }, ...crossSeries]
     : crossSeries;
   drawChart(series, p.currency, extras);
+  const ri = $("rangeInfo");
+  if (ri) ri.textContent = series.length ? `${series.length} records · ${state.days ? state.days + "d" : "all"}` : "";
   renderTable(series, p.currency);
   renderLegend();
 }
@@ -817,6 +819,13 @@ function render(data) {
     const ts = data.meta?.extractedAt || data.product?.scrapedAt;
     const d = ts ? new Date(ts) : null;
     updEl.textContent = d && !isNaN(d) ? `last measured ${String(d.getHours()).padStart(2, "0")}:${String(d.getMinutes()).padStart(2, "0")}` : "";
+  }
+  const ldEl = $("lowDist");
+  if (ldEl) {
+    const lo = Number(s?.lowestPrice), pr = Number(p.price);
+    ldEl.textContent = Number.isFinite(lo) && lo > 0 && Number.isFinite(pr)
+      ? (pr <= lo ? "at historic low" : `${(((pr - lo) / lo) * 100).toFixed(1).replace(".", ",")}% above historic low`)
+      : "";
   }
 
   if (p.image) {

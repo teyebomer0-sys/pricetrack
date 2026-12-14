@@ -326,7 +326,7 @@ function extractFromHtml(html, url) {
       const agg = p.aggregateRating || {};
       const seller = offers?.seller || p.seller || {};
       const reviews = Array.isArray(p.review) ? p.review.slice(0, 6).map((rv) => ({
-        author: (typeof rv.author === "string" ? rv.author : rv.author?.name) || "Anonim",
+        author: (typeof rv.author === "string" ? rv.author : rv.author?.name) || "Anonymous",
         rating: parseFloat(String(rv.reviewRating?.ratingValue ?? "").replace(",", ".")) || null,
         text: String(rv.reviewBody || "").slice(0, 300),
         date: rv.datePublished || null,
@@ -360,7 +360,7 @@ function extractFromHtml(html, url) {
                     meta(/<title[^>]*>([^<]+)<\/title>/i);
     return {
       layer: "open-graph",
-      title: (ogTitle || "Ürün").replace(/\s+[|–\-]\s+.*$/, "").slice(0, 300),
+      title: (ogTitle || "Product").replace(/\s+[|–\-]\s+.*$/, "").slice(0, 300),
       price: metaPrice,
       currency: (meta(/<meta[^>]+property=["']product:price:currency["'][^>]+content=["']([^"']+)["']/i) || "TRY").toUpperCase(),
       image: meta(/<meta[^>]+property=["']og:image["'][^>]+content=["']([^"']+)["']/i),
@@ -386,7 +386,7 @@ function extractFromHtml(html, url) {
                       meta(/<title[^>]*>([^<]+)<\/title>/i);
       return {
         layer: "html-pattern",
-        title: (ogTitle || new URL(url).pathname.split("/").pop() || "Ürün").replace(/\s+[|–\-]\s+.*$/, "").slice(0, 300),
+        title: (ogTitle || new URL(url).pathname.split("/").pop() || "Product").replace(/\s+[|–\-]\s+.*$/, "").slice(0, 300),
         price,
         currency: (meta(/<meta[^>]+property=["'](?:product|og):price:currency["'][^>]+content=["']([^"']+)["']/i) || "TRY").toUpperCase(),
         image: meta(/<meta[^>]+property=["']og:image["'][^>]+content=["']([^"']+)["']/i),
